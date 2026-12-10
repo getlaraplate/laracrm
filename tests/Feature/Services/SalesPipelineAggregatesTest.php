@@ -14,10 +14,48 @@ use Modules\CRM\Models\Pivot\Presettable;
 use Modules\CRM\Services\SalesPipelineService;
 
 /**
+ * Report captured from the previous PHP implementation on the fixture.
+ *
+ * @return array<string, mixed>
+ */
+function pipelineAggregatesGolden(bool $won_range): array
+{
+    return $won_range ? [
+        'by_status' => [
+            'open' => ['status' => 'open', 'count' => 13, 'expected_value_doc' => '48148.1442', 'expected_value_local' => '101111.1101'],
+            'won' => ['status' => 'won', 'count' => 14, 'expected_value_doc' => '50617.2798', 'expected_value_local' => '106296.2957'],
+            'lost' => ['status' => 'lost', 'count' => 13, 'expected_value_doc' => '45855.3754', 'expected_value_local' => '96296.2949'],
+            'cancelled' => ['status' => 'cancelled', 'count' => 0, 'expected_value_doc' => '0.0000', 'expected_value_local' => '0.0000'],
+        ],
+        'total_count' => 40,
+        'won_count' => 8,
+        'lost_count' => 13,
+        'won_value_doc' => '27336.8585',
+        'won_value_local' => '57407.4071',
+        'total_expected_value_doc' => '144620.7994',
+        'total_expected_value_local' => '303703.7007',
+    ] : [
+        'by_status' => [
+            'open' => ['status' => 'open', 'count' => 13, 'expected_value_doc' => '48148.1442', 'expected_value_local' => '101111.1101'],
+            'won' => ['status' => 'won', 'count' => 14, 'expected_value_doc' => '50617.2798', 'expected_value_local' => '106296.2957'],
+            'lost' => ['status' => 'lost', 'count' => 13, 'expected_value_doc' => '45855.3754', 'expected_value_local' => '96296.2949'],
+            'cancelled' => ['status' => 'cancelled', 'count' => 0, 'expected_value_doc' => '0.0000', 'expected_value_local' => '0.0000'],
+        ],
+        'total_count' => 40,
+        'won_count' => 19,
+        'lost_count' => 13,
+        'won_value_doc' => '69135.7968',
+        'won_value_local' => '145185.1841',
+        'total_expected_value_doc' => '144620.7994',
+        'total_expected_value_local' => '303703.7007',
+    ];
+}
+
+/**
  * 40 opportunities across open, won and lost (no cancelled, so that bucket stays empty),
  * with won_at values on and around the range edges.
  */
-function seedPipelineGoldenFixture(): void
+function pipelineAggregatesSeedFixture(): void
 {
     test()->seed(CRMDatabaseSeeder::class);
 
@@ -53,7 +91,7 @@ function seedPipelineGoldenFixture(): void
 /**
  * @return array{0: array<string, mixed>, 1: int}
  */
-function runPipelineCounting(array $filters): array
+function pipelineAggregatesRunCounting(array $filters): array
 {
     $queries = 0;
     $aggregated = true;
@@ -70,49 +108,30 @@ function runPipelineCounting(array $filters): array
 }
 
 it('returns the golden report for the whole pipeline in at most two queries', function (): void {
-    seedPipelineGoldenFixture();
+    pipelineAggregatesSeedFixture();
 
-    [$report, $queries] = runPipelineCounting([]);
+    [$report, $queries] = pipelineAggregatesRunCounting([]);
 
     expect($queries)->toBeLessThanOrEqual(2)
-        ->and($report)->toBe([
-            'by_status' => [
-                'open' => ['status' => 'open', 'count' => 13, 'expected_value_doc' => '48148.1442', 'expected_value_local' => '101111.1101'],
-                'won' => ['status' => 'won', 'count' => 14, 'expected_value_doc' => '50617.2798', 'expected_value_local' => '106296.2957'],
-                'lost' => ['status' => 'lost', 'count' => 13, 'expected_value_doc' => '45855.3754', 'expected_value_local' => '96296.2949'],
-                'cancelled' => ['status' => 'cancelled', 'count' => 0, 'expected_value_doc' => '0.0000', 'expected_value_local' => '0.0000'],
-            ],
-            'total_count' => 40,
-            'won_count' => 19,
-            'lost_count' => 13,
-            'won_value_doc' => '69135.7968',
-            'won_value_local' => '145185.1841',
-            'total_expected_value_doc' => '144620.7994',
-            'total_expected_value_local' => '303703.7007',
-        ]);
+        ->and($report)->toBe(pipelineAggregatesGolden(false));
 });
 
 it('returns the golden report for a won range in at most two queries', function (): void {
-    seedPipelineGoldenFixture();
+    pipelineAggregatesSeedFixture();
 
-    [$report, $queries] = runPipelineCounting(['won_from' => '2026-03-01', 'won_to' => '2026-03-31']);
+    [$report, $queries] = pipelineAggregatesRunCounting(['won_from' => '2026-03-01', 'won_to' => '2026-03-31']);
 
     expect($queries)->toBeLessThanOrEqual(2)
-        ->and($report)->toBe([
-            'by_status' => [
-                'open' => ['status' => 'open', 'count' => 13, 'expected_value_doc' => '48148.1442', 'expected_value_local' => '101111.1101'],
-                'won' => ['status' => 'won', 'count' => 14, 'expected_value_doc' => '50617.2798', 'expected_value_local' => '106296.2957'],
-                'lost' => ['status' => 'lost', 'count' => 13, 'expected_value_doc' => '45855.3754', 'expected_value_local' => '96296.2949'],
-                'cancelled' => ['status' => 'cancelled', 'count' => 0, 'expected_value_doc' => '0.0000', 'expected_value_local' => '0.0000'],
-            ],
-            'total_count' => 40,
-            'won_count' => 8,
-            'lost_count' => 13,
-            'won_value_doc' => '27336.8585',
-            'won_value_local' => '57407.4071',
-            'total_expected_value_doc' => '144620.7994',
-            'total_expected_value_local' => '303703.7007',
-        ]);
+        ->and($report)->toBe(pipelineAggregatesGolden(true));
+});
+
+it('gives the opportunity provider path the same report as the database path', function (): void {
+    pipelineAggregatesSeedFixture();
+    $rows = Opportunity::query()->orderBy('id')->get();
+    $service = new SalesPipelineService(opportunityProvider: static fn () => $rows);
+
+    expect($service->generate())->toBe(pipelineAggregatesGolden(false))
+        ->and($service->generate(['won_from' => '2026-03-01', 'won_to' => '2026-03-31']))->toBe(pipelineAggregatesGolden(true));
 });
 
 it('returns zeroed buckets for an empty pipeline', function (): void {
