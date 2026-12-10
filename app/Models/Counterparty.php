@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\CRM\Models;
 
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 use Modules\Core\Overrides\Model;
 use Modules\CRM\Casts\CounterpartyKind;
@@ -47,6 +49,13 @@ use Override;
  */
 final class Counterparty extends Model
 {
+    /**
+     * How long the identity lock is held at most, and how long a caller waits for it.
+     */
+    private const int IDENTITY_LOCK_SECONDS = 10;
+
+    private const int IDENTITY_LOCK_WAIT_SECONDS = 5;
+
     /**
      * @var string
      */
@@ -114,27 +123,70 @@ final class Counterparty extends Model
      */
     public static function attachOrCreate(array $attributes): self
     {
-        $match = self::findByFiscalIdentity(
-            self::scalarToString($attributes['fiscal_country'] ?? null),
-            self::scalarToString($attributes['vat_number'] ?? null),
-            self::scalarToString($attributes['tax_id'] ?? null),
-        );
+        return self::withIdentityLock($attributes, static function () use ($attributes): self {
+            $match = self::findByFiscalIdentity(
+                self::scalarToString($attributes['fiscal_country'] ?? null),
+                self::scalarToString($attributes['vat_number'] ?? null),
+                self::scalarToString($attributes['tax_id'] ?? null),
+            );
 
-        $name = self::blankToNull(self::scalarToString($attributes['name'] ?? null));
+            $name = self::blankToNull(self::scalarToString($attributes['name'] ?? null));
 
-        if (! $match instanceof self && $name !== null) {
-            $match = self::query()->withTrashed()->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->orderBy('id')->first();
-        }
-
-        if ($match instanceof self) {
-            if ($match->trashed()) {
-                $match->restore();
+            if (! $match instanceof self && $name !== null) {
+                $match = self::query()->withTrashed()->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->orderBy('id')->first();
             }
 
-            return $match;
-        }
+            if ($match instanceof self) {
+                if ($match->trashed()) {
+                    $match->restore();
+                }
 
-        return self::query()->create($attributes);
+                return $match;
+            }
+
+            return self::query()->create($attributes);
+        });
+    }
+
+    /**
+     * The counterparty with the same fiscal identity, else a new one built from the attributes. A trashed
+     * match is restored. Concurrent callers with one identity are serialized, so only one of them creates.
+     *
+     * @param  array<string, mixed>  $attributes  Optionally `fiscal_country`, `vat_number`, `tax_id`, plus the attributes of a new counterparty.
+     */
+    public static function findOrCreateByFiscalIdentity(array $attributes): self
+    {
+        return self::withIdentityLock($attributes, static function () use ($attributes): self {
+            $counterparty = self::findByFiscalIdentity(
+                self::scalarToString($attributes['fiscal_country'] ?? null),
+                self::scalarToString($attributes['vat_number'] ?? null),
+                self::scalarToString($attributes['tax_id'] ?? null),
+            ) ?? self::query()->create($attributes);
+
+            if ($counterparty->trashed()) {
+                $counterparty->restore();
+            }
+
+            return $counterparty;
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function identityLockKey(array $attributes): string
+    {
+        $country = self::normalizeIdentifier(self::scalarToString($attributes['fiscal_country'] ?? null));
+        $vatNumber = self::normalizeIdentifier(self::scalarToString($attributes['vat_number'] ?? null));
+        $taxId = self::normalizeIdentifier(self::scalarToString($attributes['tax_id'] ?? null));
+
+        $identity = match (true) {
+            $vatNumber !== null => 'vat:' . ($country ?? '') . ':' . $vatNumber,
+            $taxId !== null => 'tax:' . $taxId,
+            default => 'name:' . mb_strtolower(mb_trim(self::scalarToString($attributes['name'] ?? null) ?? '')),
+        };
+
+        return hash('sha256', $identity);
     }
 
     /**
@@ -272,6 +324,25 @@ final class Counterparty extends Model
             'is_customer' => 'boolean',
             'is_supplier' => 'boolean',
         ];
+    }
+
+    /**
+     * Runs a find-or-create under a cache lock keyed on the normalized identity, so the lookup and the insert
+     * of two concurrent callers cannot interleave. There is no unique key to lean on (identifiers match
+     * normalized, trashed rows count, and an installation may already hold duplicates) and no parent row to
+     * lock, hence a lock by identity: country plus VAT number, else tax id, else name. The lookup runs
+     * inside the lock. The lock store must be shared by the workers (Redis, database).
+     *
+     * @template TReturn
+     *
+     * @param  array<string, mixed>  $attributes
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
+     */
+    private static function withIdentityLock(array $attributes, Closure $callback): mixed
+    {
+        return Cache::lock('crm:counterparty:' . self::identityLockKey($attributes), self::IDENTITY_LOCK_SECONDS)
+            ->block(self::IDENTITY_LOCK_WAIT_SECONDS, $callback);
     }
 
     /**

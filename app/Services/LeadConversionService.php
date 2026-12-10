@@ -33,38 +33,52 @@ final class LeadConversionService
      */
     public function convert(Lead $lead, int $stage_taxonomy_id, ?string $name = null, ?Counterparty $counterparty = null): Opportunity
     {
-        if (in_array($lead->status, [LeadStatus::Converted, LeadStatus::Disqualified], true)) {
-            throw ValidationException::withMessages([
-                'status' => ['A converted or disqualified lead cannot be converted.'],
-            ]);
-        }
+        return $lead->getConnection()->transaction(function () use ($lead, $stage_taxonomy_id, $name, $counterparty): Opportunity {
+            $locked = $this->lockedLead($lead);
 
-        $counterparty_id = $lead->counterparty_id ?? $counterparty?->id;
+            if (in_array($locked->status, [LeadStatus::Converted, LeadStatus::Disqualified], true)) {
+                throw ValidationException::withMessages([
+                    'status' => ['A converted or disqualified lead cannot be converted.'],
+                ]);
+            }
 
-        if ($counterparty_id === null) {
-            throw ValidationException::withMessages([
-                'counterparty_id' => ['A lead needs a counterparty to become an opportunity.'],
-            ]);
-        }
+            $counterparty_id = $locked->counterparty_id ?? $counterparty?->id;
 
-        return $lead->getConnection()->transaction(static function () use ($lead, $stage_taxonomy_id, $name, $counterparty_id): Opportunity {
+            if ($counterparty_id === null) {
+                throw ValidationException::withMessages([
+                    'counterparty_id' => ['A lead needs a counterparty to become an opportunity.'],
+                ]);
+            }
+
             /** @var Opportunity $opportunity */
-            $opportunity = $lead->opportunities()->create([
+            $opportunity = $locked->opportunities()->create([
                 'counterparty_id' => $counterparty_id,
                 'stage_taxonomy_id' => $stage_taxonomy_id,
-                'name' => $name !== null && mb_trim($name) !== '' ? mb_trim($name) : $lead->title,
+                'name' => $name !== null && mb_trim($name) !== '' ? mb_trim($name) : $locked->title,
                 'status' => OpportunityStatus::Open,
                 'expected_currency_doc' => self::DEFAULT_CURRENCY,
                 'expected_currency_local' => self::DEFAULT_CURRENCY,
                 'expected_fx_rate' => 1,
             ]);
 
-            $lead->counterparty_id = $counterparty_id;
-            $lead->status = LeadStatus::Converted;
-            $lead->converted_at = now();
-            $lead->save();
+            $locked->counterparty_id = $counterparty_id;
+            $locked->status = LeadStatus::Converted;
+            $locked->converted_at = now();
+            $locked->save();
+
+            $lead->setRawAttributes($locked->getAttributes(), true);
 
             return $opportunity;
         });
+    }
+
+    /**
+     * The lead's row, read again under a write lock inside the transaction: the status guard must judge what
+     * the database holds now, not what the caller loaded, so two conversions of one lead serialize and the
+     * second one is refused.
+     */
+    private function lockedLead(Lead $lead): Lead
+    {
+        return Lead::query()->whereKey($lead->getKey())->lockForUpdate()->firstOrFail();
     }
 }

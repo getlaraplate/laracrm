@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Core\Overrides\Pivot;
 use Modules\CRM\Enums\CRMTables;
 use Modules\CRM\Models\ContactRole;
+use Modules\CRM\Models\Counterparty;
 use Override;
 
 /**
@@ -52,18 +53,30 @@ final class Contactable extends Pivot
         return $this->belongsTo(ContactRole::class, 'role_taxonomy_id');
     }
 
-    protected static function booted(): void
+    /**
+     * Making a link primary demotes the previous main contact in the same transaction, with the
+     * counterparty row locked: two contacts made primary at once serialize on it, so the counterparty is
+     * left with exactly one.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    #[Override]
+    public function save(array $options = []): bool
     {
-        self::saving(static function (self $link): void {
-            if (! $link->is_primary || ! $link->isDirty('is_primary') && $link->exists) {
-                return;
-            }
+        if (! $this->is_primary || ! $this->isDirty('is_primary') && $this->exists) {
+            return parent::save($options);
+        }
 
-            $link->newQuery()
-                ->where('counterparty_id', $link->counterparty_id)
-                ->where('contact_id', '!=', $link->contact_id)
+        return $this->getConnection()->transaction(function () use ($options): bool {
+            Counterparty::query()->withTrashed()->whereKey($this->counterparty_id)->lockForUpdate()->value('id');
+
+            $this->newQuery()
+                ->where('counterparty_id', $this->counterparty_id)
+                ->where('contact_id', '!=', $this->contact_id)
                 ->where('is_primary', true)
                 ->update(['is_primary' => false]);
+
+            return parent::save($options);
         });
     }
 
