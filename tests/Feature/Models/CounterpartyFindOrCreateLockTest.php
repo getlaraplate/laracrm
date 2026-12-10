@@ -153,3 +153,99 @@ it('reads an integer fiscal identifier as its digits', function (): void {
     expect(Counterparty::identityLockKey(['vat_number' => 123]))
         ->toBe(Counterparty::identityLockKey(['vat_number' => '123']));
 });
+
+/**
+ * Runs the callback on the counterparty connection with the test transaction closed, then reopens it.
+ *
+ * @param  Closure(Illuminate\Database\Connection): void  $callback
+ */
+function crm_without_test_transaction(Closure $callback): void
+{
+    $connection = new Counterparty()->getConnection();
+    $levels = $connection->transactionLevel();
+    $connection->rollBack(0);
+
+    try {
+        $callback($connection);
+    } finally {
+        for ($level = 0; $level < $levels; $level++) {
+            $connection->beginTransaction();
+        }
+    }
+}
+
+/**
+ * @param  list<array{query: string}>  $queries
+ * @return list<string>
+ */
+function crm_counterparty_selects(array $queries): array
+{
+    return array_values(array_filter(
+        array_map(static fn (array $query): string => mb_strtolower($query['query']), $queries),
+        static fn (string $sql): bool => str_starts_with($sql, 'select') && str_contains($sql, 'from `crm_counterparties`'),
+    ));
+}
+
+it('reads the lookups with for update inside a transaction', function (): void {
+    $connection = new Counterparty()->getConnection();
+    $connection->setQueryGrammar(new Illuminate\Database\Query\Grammars\MySqlGrammar($connection));
+
+    try {
+        $queries = $connection->pretend(static function (): void {
+            Counterparty::attachOrCreate(['name' => 'Acme S.r.l.', 'vat_number' => 'IT0123456789', 'tax_id' => 'TX1']);
+        });
+    } finally {
+        $connection->useDefaultQueryGrammar();
+    }
+
+    $selects = crm_counterparty_selects($queries);
+
+    expect($connection->transactionLevel())->toBeGreaterThan(0)
+        ->and($selects)->not->toBeEmpty();
+
+    foreach ($selects as $select) {
+        expect($select)->toEndWith('for update');
+    }
+});
+
+it('does not lock the lookups for update outside a transaction', function (): void {
+    crm_without_test_transaction(static function (Illuminate\Database\Connection $connection): void {
+        $connection->setQueryGrammar(new Illuminate\Database\Query\Grammars\MySqlGrammar($connection));
+
+        try {
+            $queries = $connection->pretend(static function (): void {
+                Counterparty::attachOrCreate(['name' => 'Acme S.r.l.', 'vat_number' => 'IT0123456789']);
+            });
+        } finally {
+            $connection->useDefaultQueryGrammar();
+        }
+
+        $selects = crm_counterparty_selects($queries);
+
+        expect($selects)->not->toBeEmpty();
+
+        foreach ($selects as $select) {
+            expect($select)->not->toContain('for update');
+        }
+    });
+});
+
+it('takes the lock when a retained marker outlives its transaction', function (): void {
+    Sleep::fake(syncWithCarbon: true);
+    $attributes = ['name' => 'Acme S.r.l.', 'fiscal_country' => 'IT', 'vat_number' => 'IT0123456789'];
+    $name = 'crm:counterparty:' . Counterparty::identityLockKey($attributes);
+
+    $property = new ReflectionProperty(Counterparty::class, 'retainedIdentityLocks');
+    $property->setValue(null, [$name => now()->getTimestamp() + 60]);
+    $competitor = Cache::lock($name, 10);
+    $competitor->get();
+
+    try {
+        crm_without_test_transaction(static function () use ($attributes): void {
+            expect(fn (): Counterparty => Counterparty::attachOrCreate($attributes))->toThrow(LockTimeoutException::class);
+        });
+    } finally {
+        $competitor->release();
+        $property->setValue(null, []);
+    }
+});

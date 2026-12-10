@@ -98,7 +98,7 @@ final class Counterparty extends Model
      * Match an existing counterparty by fiscal identity: country plus VAT number first, then tax id.
      * Blank identifiers never match, so two subjects without any identifier stay distinct.
      */
-    public static function findByFiscalIdentity(?string $fiscalCountry, ?string $vatNumber, ?string $taxId): ?self
+    public static function findByFiscalIdentity(?string $fiscalCountry, ?string $vatNumber, ?string $taxId, bool $lockForUpdate = false): ?self
     {
         $vatNumber = self::normalizeIdentifier($vatNumber);
         $taxId = self::normalizeIdentifier($taxId);
@@ -109,6 +109,7 @@ final class Counterparty extends Model
                 ->withTrashed()
                 ->where('vat_number', $vatNumber)
                 ->when($fiscalCountry !== null, static fn (Builder $query): Builder => $query->where('fiscal_country', $fiscalCountry))
+                ->when($lockForUpdate, static fn (Builder $query): Builder => $query->lockForUpdate())
                 ->orderBy('id')
                 ->first();
 
@@ -118,7 +119,12 @@ final class Counterparty extends Model
         }
 
         if ($taxId !== null) {
-            return self::query()->withTrashed()->where('tax_id', $taxId)->orderBy('id')->first();
+            return self::query()
+                ->withTrashed()
+                ->where('tax_id', $taxId)
+                ->when($lockForUpdate, static fn (Builder $query): Builder => $query->lockForUpdate())
+                ->orderBy('id')
+                ->first();
         }
 
         return null;
@@ -134,16 +140,23 @@ final class Counterparty extends Model
     public static function attachOrCreate(array $attributes): self
     {
         return self::withIdentityLock($attributes, static function () use ($attributes): self {
+            $lockForUpdate = self::inTransaction();
             $match = self::findByFiscalIdentity(
                 self::scalarToString($attributes['fiscal_country'] ?? null),
                 self::scalarToString($attributes['vat_number'] ?? null),
                 self::scalarToString($attributes['tax_id'] ?? null),
+                $lockForUpdate,
             );
 
             $name = self::blankToNull(self::scalarToString($attributes['name'] ?? null));
 
             if (! $match instanceof self && $name !== null) {
-                $match = self::query()->withTrashed()->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->orderBy('id')->first();
+                $match = self::query()
+                    ->withTrashed()
+                    ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
+                    ->when($lockForUpdate, static fn (Builder $query): Builder => $query->lockForUpdate())
+                    ->orderBy('id')
+                    ->first();
             }
 
             if ($match instanceof self) {
@@ -171,6 +184,7 @@ final class Counterparty extends Model
                 self::scalarToString($attributes['fiscal_country'] ?? null),
                 self::scalarToString($attributes['vat_number'] ?? null),
                 self::scalarToString($attributes['tax_id'] ?? null),
+                self::inTransaction(),
             ) ?? self::query()->create($attributes);
 
             if ($counterparty->trashed()) {
@@ -360,7 +374,7 @@ final class Counterparty extends Model
     {
         $name = 'crm:counterparty:' . self::identityLockKey($attributes);
 
-        if ((self::$retainedIdentityLocks[$name] ?? 0) > now()->getTimestamp()) {
+        if (self::inTransaction() && (self::$retainedIdentityLocks[$name] ?? 0) > now()->getTimestamp()) {
             return $callback();
         }
 
@@ -396,6 +410,11 @@ final class Counterparty extends Model
         $connection->afterCommit($release);
 
         return $counterparty;
+    }
+
+    private static function inTransaction(): bool
+    {
+        return (new self)->getConnection()->transactionLevel() > 0;
     }
 
     /**
