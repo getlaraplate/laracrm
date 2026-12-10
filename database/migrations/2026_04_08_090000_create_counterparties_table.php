@@ -19,7 +19,8 @@ return new class extends Migration
         $counterparties_table = CRMTables::Counterparties->value;
         Schema::create($counterparties_table, function (Blueprint $table) use ($counterparties_table): void {
             $table->id();
-            $table->string('name')->comment('Display name of the counterparty; for a person with name parts, derived as "last first"');
+            $table->string('name')->comment('Display name of the counterparty; for a person with name parts, derived as "last first"')
+                ->index("{$counterparties_table}_name_idx");
             $table->string('first_name', 128)->nullable()->comment('Given name, natural persons only');
             $table->string('last_name', 128)->nullable()->comment('Family name, natural persons only');
             $table->enum('kind', CounterpartyKind::values())->default(CounterpartyKind::Company->value)->comment('Company or natural person');
@@ -48,6 +49,8 @@ return new class extends Migration
                 hasSoftDelete: true,
             );
         });
+
+        $this->createLowerNameIndex($counterparties_table);
     }
 
     /**
@@ -56,5 +59,28 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists(CRMTables::Counterparties->value);
+    }
+
+    /**
+     * Case-insensitive name lookups: expression indexes exist on PostgreSQL and MySQL only, the plain `name` index is the portable fallback.
+     */
+    private function createLowerNameIndex(string $table_name): void
+    {
+        $connection = Schema::getConnection();
+        $driver = $connection->getDriverName();
+
+        if (! in_array($driver, ['pgsql', 'mysql'], true)) {
+            return;
+        }
+
+        $grammar = $connection->getQueryGrammar();
+        $expression = sprintf('lower(%s)', $grammar->wrap('name'));
+
+        $connection->statement(sprintf(
+            'CREATE INDEX %s ON %s (%s)',
+            $grammar->wrap("{$table_name}_lower_name_idx"),
+            $grammar->wrapTable($table_name),
+            $driver === 'mysql' ? '(' . $expression . ')' : $expression,
+        ));
     }
 };

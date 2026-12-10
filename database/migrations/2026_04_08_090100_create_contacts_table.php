@@ -20,7 +20,8 @@ return new class extends Migration
         Schema::create($contacts_table, function (Blueprint $table) use ($contacts_table): void {
             $table->id();
             $table->unsignedBigInteger('user_id')->nullable(true)->comment('The user that the contact belongs to');
-            $table->string('name')->comment('The name of the contact')->nullable(false);
+            $table->string('name')->comment('The name of the contact')->nullable(false)
+                ->index("{$contacts_table}_name_idx");
             // not unique because we allow multiple contacts with the same email
             $table->string('email')->comment('The email of the contact')->nullable(true);
             // not unique because we allow multiple contacts with the same phone

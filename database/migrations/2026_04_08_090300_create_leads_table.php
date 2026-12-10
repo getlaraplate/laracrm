@@ -29,7 +29,8 @@ return new class extends Migration
                 ->constrained(CRMTables::Contacts->value, 'id', "{$leads_table}_contact_id_FK")
                 ->nullOnDelete();
             MigrateUtils::prefixIndex($table, 'contact_id');
-            $table->string('title')->comment('Short label for the lead');
+            $table->string('title')->comment('Short label for the lead')
+                ->index("{$leads_table}_title_idx");
             $table->string('source', 128)->nullable()->comment('e.g. web, referral, partner');
             $table->enum('status', array_map(
                 static fn (LeadStatus $s): string => $s->value,
