@@ -21,7 +21,10 @@ final class CounterpartyOptions
     public static function search(string $search): array
     {
         return Counterparty::query()
-            ->when(filled($search), static fn (Builder $query): Builder => $query->whereLike('name', "%{$search}%"))
+            ->when(filled($search), static fn (Builder $query): Builder => $query->whereRaw(
+                'LOWER(' . $query->getQuery()->getGrammar()->wrap('name') . ") LIKE LOWER(?) ESCAPE '!'",
+                ['%' . strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%'],
+            ))
             ->orderBy('name')
             ->limit(self::LIMIT)
             ->pluck('name', 'id')

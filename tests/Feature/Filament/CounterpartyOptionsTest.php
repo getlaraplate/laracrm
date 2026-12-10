@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Schema;
+use Modules\Core\Tests\Stubs\Filament\SchemaHarnessComponent;
+use Modules\CRM\Filament\Resources\Contacts\Schemas\ContactForm;
 use Modules\CRM\Filament\Support\CounterpartyOptions;
 use Modules\CRM\Models\Counterparty;
 
@@ -40,4 +45,32 @@ it('does not offer soft deleted counterparties', function (): void {
     $gone->delete();
 
     expect(CounterpartyOptions::search('Gone'))->toBe([]);
+});
+
+it('treats percent and underscore in the search as literal characters', function (): void {
+    Counterparty::factory()->create(['name' => 'Plain Srl']);
+    $literal = Counterparty::factory()->create(['name' => '100%_Srl']);
+
+    expect(CounterpartyOptions::search('%'))->toBe([$literal->id => '100%_Srl'])
+        ->and(CounterpartyOptions::search('_'))->toBe([$literal->id => '100%_Srl']);
+});
+
+it('wires the contact select without static options and resolves a saved value beyond the first page', function (): void {
+    foreach (range(1, 60) as $number) {
+        Counterparty::factory()->create(['name' => sprintf('Party %02d', $number)]);
+    }
+
+    $schema = ContactForm::configure(Schema::make(new SchemaHarnessComponent));
+    $select = collect($schema->getComponents(withHidden: true))
+        ->first(static fn (Component $component): bool => $component instanceof Select && $component->getName() === 'counterparty_ids');
+    $last = Counterparty::query()->where('name', 'Party 60')->sole();
+
+    expect($select->isPreloaded())->toBeFalse()
+        ->and($select->getOptions())->toBe([])
+        ->and(CounterpartyOptions::search(''))->not->toHaveKey($last->id)
+        ->and($select->getOptionLabels(withDefaults: false))->toBe([]);
+
+    $select->state([$last->id]);
+
+    expect($select->getOptionLabels())->toBe([$last->id => 'Party 60']);
 });
