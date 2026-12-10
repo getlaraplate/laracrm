@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\CRM\Models;
 
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 use Modules\Core\Overrides\Model;
 use Modules\CRM\Casts\CounterpartyKind;
@@ -16,6 +18,7 @@ use Modules\CRM\Database\Factories\CounterpartyFactory;
 use Modules\CRM\Enums\CRMTables;
 use Modules\CRM\Models\Pivot\Contactable;
 use Override;
+use Throwable;
 
 /**
  * The subject of every commercial relationship: a company or a natural person, shared by all the
@@ -48,6 +51,14 @@ use Override;
 final class Counterparty extends Model
 {
     /**
+     * How long the identity lock is held at most: the upper bound for the transaction of a caller that
+     * creates inside one. How long a caller waits for it.
+     */
+    private const int IDENTITY_LOCK_SECONDS = 30;
+
+    private const int IDENTITY_LOCK_WAIT_SECONDS = 5;
+
+    /**
      * @var string
      */
     #[Override]
@@ -76,10 +87,18 @@ final class Counterparty extends Model
     ];
 
     /**
+     * Identity locks this process keeps until the transaction that took them ends, by lock name, with the
+     * timestamp at which their TTL runs out.
+     *
+     * @var array<string, int>
+     */
+    private static array $retainedIdentityLocks = [];
+
+    /**
      * Match an existing counterparty by fiscal identity: country plus VAT number first, then tax id.
      * Blank identifiers never match, so two subjects without any identifier stay distinct.
      */
-    public static function findByFiscalIdentity(?string $fiscalCountry, ?string $vatNumber, ?string $taxId): ?self
+    public static function findByFiscalIdentity(?string $fiscalCountry, ?string $vatNumber, ?string $taxId, bool $lockForUpdate = false): ?self
     {
         $vatNumber = self::normalizeIdentifier($vatNumber);
         $taxId = self::normalizeIdentifier($taxId);
@@ -90,6 +109,7 @@ final class Counterparty extends Model
                 ->withTrashed()
                 ->where('vat_number', $vatNumber)
                 ->when($fiscalCountry !== null, static fn (Builder $query): Builder => $query->where('fiscal_country', $fiscalCountry))
+                ->when($lockForUpdate, static fn (Builder $query): Builder => $query->lockForUpdate())
                 ->orderBy('id')
                 ->first();
 
@@ -99,7 +119,12 @@ final class Counterparty extends Model
         }
 
         if ($taxId !== null) {
-            return self::query()->withTrashed()->where('tax_id', $taxId)->orderBy('id')->first();
+            return self::query()
+                ->withTrashed()
+                ->where('tax_id', $taxId)
+                ->when($lockForUpdate, static fn (Builder $query): Builder => $query->lockForUpdate())
+                ->orderBy('id')
+                ->first();
         }
 
         return null;
@@ -114,27 +139,78 @@ final class Counterparty extends Model
      */
     public static function attachOrCreate(array $attributes): self
     {
-        $match = self::findByFiscalIdentity(
-            self::scalarToString($attributes['fiscal_country'] ?? null),
-            self::scalarToString($attributes['vat_number'] ?? null),
-            self::scalarToString($attributes['tax_id'] ?? null),
-        );
+        return self::withIdentityLock($attributes, static function () use ($attributes): self {
+            $lockForUpdate = self::inTransaction();
+            $match = self::findByFiscalIdentity(
+                self::scalarToString($attributes['fiscal_country'] ?? null),
+                self::scalarToString($attributes['vat_number'] ?? null),
+                self::scalarToString($attributes['tax_id'] ?? null),
+                $lockForUpdate,
+            );
 
-        $name = self::blankToNull(self::scalarToString($attributes['name'] ?? null));
+            $name = self::blankToNull(self::scalarToString($attributes['name'] ?? null));
 
-        if (! $match instanceof self && $name !== null) {
-            $match = self::query()->withTrashed()->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->orderBy('id')->first();
-        }
-
-        if ($match instanceof self) {
-            if ($match->trashed()) {
-                $match->restore();
+            if (! $match instanceof self && $name !== null) {
+                $match = self::query()
+                    ->withTrashed()
+                    ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
+                    ->when($lockForUpdate, static fn (Builder $query): Builder => $query->lockForUpdate())
+                    ->orderBy('id')
+                    ->first();
             }
 
-            return $match;
-        }
+            if ($match instanceof self) {
+                if ($match->trashed()) {
+                    $match->restore();
+                }
 
-        return self::query()->create($attributes);
+                return $match;
+            }
+
+            return self::query()->create($attributes);
+        });
+    }
+
+    /**
+     * The counterparty with the same fiscal identity, else a new one built from the attributes. A trashed
+     * match is restored. Concurrent callers with one identity are serialized, so only one of them creates.
+     *
+     * @param  array<string, mixed>  $attributes  Optionally `fiscal_country`, `vat_number`, `tax_id`, plus the attributes of a new counterparty.
+     */
+    public static function findOrCreateByFiscalIdentity(array $attributes): self
+    {
+        return self::withIdentityLock($attributes, static function () use ($attributes): self {
+            $counterparty = self::findByFiscalIdentity(
+                self::scalarToString($attributes['fiscal_country'] ?? null),
+                self::scalarToString($attributes['vat_number'] ?? null),
+                self::scalarToString($attributes['tax_id'] ?? null),
+                self::inTransaction(),
+            ) ?? self::query()->create($attributes);
+
+            if ($counterparty->trashed()) {
+                $counterparty->restore();
+            }
+
+            return $counterparty;
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function identityLockKey(array $attributes): string
+    {
+        $country = self::normalizeIdentifier(self::scalarToString($attributes['fiscal_country'] ?? null));
+        $vatNumber = self::normalizeIdentifier(self::scalarToString($attributes['vat_number'] ?? null));
+        $taxId = self::normalizeIdentifier(self::scalarToString($attributes['tax_id'] ?? null));
+
+        $identity = match (true) {
+            $vatNumber !== null => 'vat:' . ($country ?? '') . ':' . $vatNumber,
+            $taxId !== null => 'tax:' . $taxId,
+            default => 'name:' . mb_strtolower(mb_trim(self::scalarToString($attributes['name'] ?? null) ?? '')),
+        };
+
+        return hash('sha256', $identity);
     }
 
     /**
@@ -275,11 +351,80 @@ final class Counterparty extends Model
     }
 
     /**
-     * A typed form value as a string, or null when it was not given or is not a scalar.
+     * Runs a find-or-create under a cache lock keyed on the normalized identity, so the lookup and the insert
+     * of two concurrent callers cannot interleave. There is no unique key to lean on (identifiers match
+     * normalized, trashed rows count, and an installation may already hold duplicates) and no parent row to
+     * lock, hence a lock by identity: country plus VAT number, else tax id, else name. The lookup runs
+     * inside the lock. The lock store must be shared by all the workers (Redis).
+     *
+     * A row inserted inside a transaction stays invisible to other callers until it commits, so the lock is
+     * held until then: released right after the work when the counterparty connection has no open
+     * transaction, else when the outermost transaction commits ({@see \Illuminate\Database\Connection::afterCommit()})
+     * or the transaction that took it rolls back ({@see \Illuminate\Database\Connection::afterRollBack()}).
+     * A transaction that neither commits nor rolls back through Laravel leaves it to expire after
+     * {@see self::IDENTITY_LOCK_SECONDS}, which is therefore the upper bound for the caller's transaction.
+     * An exception thrown by the work releases it at once. While the lock is kept for a transaction, a
+     * second find-or-create of the same identity in this process runs without taking it again: it sees the
+     * uncommitted row on the same connection, and waiting on itself would only time out.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @param  Closure(): self  $callback
+     */
+    private static function withIdentityLock(array $attributes, Closure $callback): self
+    {
+        $name = 'crm:counterparty:' . self::identityLockKey($attributes);
+
+        if (self::inTransaction() && (self::$retainedIdentityLocks[$name] ?? 0) > now()->getTimestamp()) {
+            return $callback();
+        }
+
+        unset(self::$retainedIdentityLocks[$name]);
+
+        $lock = Cache::lock($name, self::IDENTITY_LOCK_SECONDS);
+        $lock->block(self::IDENTITY_LOCK_WAIT_SECONDS);
+        $expiresAt = now()->getTimestamp() + self::IDENTITY_LOCK_SECONDS;
+
+        $release = static function () use ($lock, $name): void {
+            unset(self::$retainedIdentityLocks[$name]);
+            $lock->release();
+        };
+
+        try {
+            $counterparty = $callback();
+        } catch (Throwable $exception) {
+            $release();
+
+            throw $exception;
+        }
+
+        $connection = (new self)->getConnection();
+
+        if ($connection->transactionLevel() === 0) {
+            $release();
+
+            return $counterparty;
+        }
+
+        self::$retainedIdentityLocks[$name] = $expiresAt;
+        $connection->afterRollBack($release);
+        $connection->afterCommit($release);
+
+        return $counterparty;
+    }
+
+    private static function inTransaction(): bool
+    {
+        return (new self)->getConnection()->transactionLevel() > 0;
+    }
+
+    /**
+     * A fiscal identifier or a name as a string, or null when it was not given or is neither a string nor an
+     * integer: an identifier typed as a number (an import reading a VAT number as an integer) is the same
+     * identifier, a float or a boolean is none.
      */
     private static function scalarToString(mixed $value): ?string
     {
-        return is_scalar($value) ? (string) $value : null;
+        return is_string($value) || is_int($value) ? (string) $value : null;
     }
 
     private static function blankToNull(?string $value): ?string

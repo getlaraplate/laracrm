@@ -8,7 +8,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 use Modules\Core\Filament\Utils\HasForm;
-use Modules\CRM\Models\Counterparty;
+use Modules\CRM\Filament\Support\CounterpartyOptions;
 
 final class ContactForm
 {
@@ -32,9 +32,9 @@ final class ContactForm
                     ->nullable(),
                 Select::make('counterparty_ids')
                     ->multiple()
-                    ->options(static fn (): array => Counterparty::query()->orderBy('name')->pluck('name', 'id')->all())
                     ->searchable()
-                    ->preload(),
+                    ->getSearchResultsUsing(static fn (string $search): array => CounterpartyOptions::search($search))
+                    ->getOptionLabelsUsing(static fn (array $values): array => CounterpartyOptions::labels($values)),
             ]);
     }
 }
