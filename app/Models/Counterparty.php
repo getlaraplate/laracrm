@@ -18,6 +18,7 @@ use Modules\CRM\Database\Factories\CounterpartyFactory;
 use Modules\CRM\Enums\CRMTables;
 use Modules\CRM\Models\Pivot\Contactable;
 use Override;
+use Throwable;
 
 /**
  * The subject of every commercial relationship: a company or a natural person, shared by all the
@@ -50,9 +51,10 @@ use Override;
 final class Counterparty extends Model
 {
     /**
-     * How long the identity lock is held at most, and how long a caller waits for it.
+     * How long the identity lock is held at most: the upper bound for the transaction of a caller that
+     * creates inside one. How long a caller waits for it.
      */
-    private const int IDENTITY_LOCK_SECONDS = 10;
+    private const int IDENTITY_LOCK_SECONDS = 30;
 
     private const int IDENTITY_LOCK_WAIT_SECONDS = 5;
 
@@ -83,6 +85,14 @@ final class Counterparty extends Model
         'einvoice_pec_email',
         'parent_counterparty_id',
     ];
+
+    /**
+     * Identity locks this process keeps until the transaction that took them ends, by lock name, with the
+     * timestamp at which their TTL runs out.
+     *
+     * @var array<string, int>
+     */
+    private static array $retainedIdentityLocks = [];
 
     /**
      * Match an existing counterparty by fiscal identity: country plus VAT number first, then tax id.
@@ -331,26 +341,71 @@ final class Counterparty extends Model
      * of two concurrent callers cannot interleave. There is no unique key to lean on (identifiers match
      * normalized, trashed rows count, and an installation may already hold duplicates) and no parent row to
      * lock, hence a lock by identity: country plus VAT number, else tax id, else name. The lookup runs
-     * inside the lock. The lock store must be shared by the workers (Redis, database).
+     * inside the lock. The lock store must be shared by all the workers (Redis).
      *
-     * @template TReturn
+     * A row inserted inside a transaction stays invisible to other callers until it commits, so the lock is
+     * held until then: released right after the work when the counterparty connection has no open
+     * transaction, else when the outermost transaction commits ({@see \Illuminate\Database\Connection::afterCommit()})
+     * or the transaction that took it rolls back ({@see \Illuminate\Database\Connection::afterRollBack()}).
+     * A transaction that neither commits nor rolls back through Laravel leaves it to expire after
+     * {@see self::IDENTITY_LOCK_SECONDS}, which is therefore the upper bound for the caller's transaction.
+     * An exception thrown by the work releases it at once. While the lock is kept for a transaction, a
+     * second find-or-create of the same identity in this process runs without taking it again: it sees the
+     * uncommitted row on the same connection, and waiting on itself would only time out.
      *
      * @param  array<string, mixed>  $attributes
-     * @param  Closure(): TReturn  $callback
-     * @return TReturn
+     * @param  Closure(): self  $callback
      */
-    private static function withIdentityLock(array $attributes, Closure $callback): mixed
+    private static function withIdentityLock(array $attributes, Closure $callback): self
     {
-        return Cache::lock('crm:counterparty:' . self::identityLockKey($attributes), self::IDENTITY_LOCK_SECONDS)
-            ->block(self::IDENTITY_LOCK_WAIT_SECONDS, $callback);
+        $name = 'crm:counterparty:' . self::identityLockKey($attributes);
+
+        if ((self::$retainedIdentityLocks[$name] ?? 0) > now()->getTimestamp()) {
+            return $callback();
+        }
+
+        unset(self::$retainedIdentityLocks[$name]);
+
+        $lock = Cache::lock($name, self::IDENTITY_LOCK_SECONDS);
+        $lock->block(self::IDENTITY_LOCK_WAIT_SECONDS);
+        $expiresAt = now()->getTimestamp() + self::IDENTITY_LOCK_SECONDS;
+
+        $release = static function () use ($lock, $name): void {
+            unset(self::$retainedIdentityLocks[$name]);
+            $lock->release();
+        };
+
+        try {
+            $counterparty = $callback();
+        } catch (Throwable $exception) {
+            $release();
+
+            throw $exception;
+        }
+
+        $connection = (new self)->getConnection();
+
+        if ($connection->transactionLevel() === 0) {
+            $release();
+
+            return $counterparty;
+        }
+
+        self::$retainedIdentityLocks[$name] = $expiresAt;
+        $connection->afterRollBack($release);
+        $connection->afterCommit($release);
+
+        return $counterparty;
     }
 
     /**
-     * A typed form value as a string, or null when it was not given or is not a scalar.
+     * A fiscal identifier or a name as a string, or null when it was not given or is neither a string nor an
+     * integer: an identifier typed as a number (an import reading a VAT number as an integer) is the same
+     * identifier, a float or a boolean is none.
      */
     private static function scalarToString(mixed $value): ?string
     {
-        return is_scalar($value) ? (string) $value : null;
+        return is_string($value) || is_int($value) ? (string) $value : null;
     }
 
     private static function blankToNull(?string $value): ?string

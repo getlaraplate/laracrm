@@ -25,6 +25,9 @@ final class LeadConversionService
     private const string DEFAULT_CURRENCY = 'EUR';
 
     /**
+     * The passed lead is synced with the converted row once the transaction has returned, so a failed commit
+     * leaves it as it was.
+     *
      * @param  int  $stage_taxonomy_id  The pipeline stage the opportunity starts in.
      * @param  ?string  $name  Defaults to the lead title.
      * @param  ?Counterparty  $counterparty  Required only when the lead has none; it is then linked to the lead too.
@@ -33,7 +36,9 @@ final class LeadConversionService
      */
     public function convert(Lead $lead, int $stage_taxonomy_id, ?string $name = null, ?Counterparty $counterparty = null): Opportunity
     {
-        return $lead->getConnection()->transaction(function () use ($lead, $stage_taxonomy_id, $name, $counterparty): Opportunity {
+        $converted = null;
+
+        $opportunity = $lead->getConnection()->transaction(function () use ($lead, $stage_taxonomy_id, $name, $counterparty, &$converted): Opportunity {
             $locked = $this->lockedLead($lead);
 
             if (in_array($locked->status, [LeadStatus::Converted, LeadStatus::Disqualified], true)) {
@@ -65,11 +70,16 @@ final class LeadConversionService
             $locked->status = LeadStatus::Converted;
             $locked->converted_at = now();
             $locked->save();
-
-            $lead->setRawAttributes($locked->getAttributes(), true);
+            $converted = $locked;
 
             return $opportunity;
         });
+
+        if ($converted instanceof Lead) {
+            $lead->setRawAttributes($converted->getAttributes(), true);
+        }
+
+        return $opportunity;
     }
 
     /**
