@@ -2,7 +2,7 @@
   "name": "getlaraplate/laracrm",
   "vendor": "getlaraplate",
   "description": "Laraplate CRM module: counterparties, contacts, leads and opportunities.",
-  "version": "v1.1.2",
+  "version": "v1.1.3",
   "keywords": [
     "laravel",
     "laraplate",

@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.3] - 2026-12-10
+
+### 🐛 Bug Fixes
+
+- *(crm)* Escape LIKE wildcards in counterparty search and test the contact select wiring
+- *(crm)* Lock counterparty find-or-create, lead conversion and primary contact
+- *(crm)* Hold the counterparty identity lock until the outer transaction commits
+- *(crm)* Lock counterparty lookups for update in a transaction and guard the lock reentrancy shortcut
+
+### ⚡ Performance
+
+- *(crm)* Server-searched bounded counterparty selects
+- *(db)* Index CRM name and title columns
+- *(crm)* Aggregate the sales pipeline report in one grouped query
+
+### 🧪 Testing
+
+- *(crm)* Check the provider path against the SQL pipeline report
+
 ## [1.1.2] - 2026-11-25
 
 ### 🐛 Bug Fixes
