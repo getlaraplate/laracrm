@@ -14,11 +14,12 @@ use Modules\CRM\Services\SalesPipelineService;
 use Modules\CRM\Tests\Support\OpportunityStatusDouble;
 use Modules\CRM\Tests\Support\SalesPipelineOpportunityRowDouble;
 
-it('streams opportunity rows for pipeline aggregation', function (): void {
+it('aggregates opportunities in the database instead of loading rows', function (): void {
     $source = file_get_contents(base_path('Modules/CRM/app/Services/SalesPipelineService.php'));
 
     expect($source)->not->toContain('->get([')
-        ->and($source)->toContain('->lazy(500)');
+        ->and($source)->not->toContain('->lazy(')
+        ->and($source)->toContain("->groupBy('status')");
 });
 
 it('creates buckets for unknown opportunity status values', function (): void {
