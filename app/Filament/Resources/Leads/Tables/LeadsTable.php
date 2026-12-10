@@ -14,6 +14,7 @@ use Filament\Tables\Table;
 use Illuminate\Support\Collection;
 use Modules\Core\Filament\Utils\HasTable;
 use Modules\CRM\Casts\LeadStatus;
+use Modules\CRM\Filament\Support\CounterpartyOptions;
 use Modules\CRM\Models\Counterparty;
 use Modules\CRM\Models\Lead;
 use Modules\CRM\Models\OpportunityStage;
@@ -69,8 +70,9 @@ final class LeadsTable
                     ->maxLength(255),
                 Select::make('counterparty_id')
                     ->label(__('crm.fields.counterparty_id'))
-                    ->options(static fn (): array => Counterparty::query()->orderBy('name')->limit(200)->pluck('name', 'id')->all())
                     ->searchable()
+                    ->getSearchResultsUsing(static fn (string $search): array => CounterpartyOptions::search($search))
+                    ->getOptionLabelUsing(static fn (mixed $value): ?string => is_int($value) || is_string($value) ? CounterpartyOptions::label($value) : null)
                     ->required()
                     ->visible($record->counterparty_id === null),
             ])
