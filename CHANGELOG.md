@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.4] - 2026-12-14
+
+### 🚜 Refactor
+
+- *(crm)* Fold the name indexes into the create migrations
+
 ## [1.1.3] - 2026-12-10
 
 ### 🐛 Bug Fixes
