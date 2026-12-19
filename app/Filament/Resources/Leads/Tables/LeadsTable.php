@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Leads\Tables;
+namespace Laraplate\CRM\Filament\Resources\Leads\Tables;
 
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -12,13 +12,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
-use Modules\Core\Filament\Utils\HasTable;
-use Modules\CRM\Casts\LeadStatus;
-use Modules\CRM\Filament\Support\CounterpartyOptions;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Models\Lead;
-use Modules\CRM\Models\OpportunityStage;
-use Modules\CRM\Services\LeadConversionService;
+use Laraplate\Core\Filament\Utils\HasTable;
+use Laraplate\CRM\Casts\LeadStatus;
+use Laraplate\CRM\Filament\Support\CounterpartyOptions;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Lead;
+use Laraplate\CRM\Models\OpportunityStage;
+use Laraplate\CRM\Services\LeadConversionService;
 
 final class LeadsTable
 {

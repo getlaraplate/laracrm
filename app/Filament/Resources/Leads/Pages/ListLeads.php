@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Leads\Pages;
+namespace Laraplate\CRM\Filament\Resources\Leads\Pages;
 
 use Filament\Resources\Pages\ListRecords;
-use Modules\Core\Filament\Utils\HasRecords;
-use Modules\CRM\Filament\Resources\Leads\LeadResource;
+use Laraplate\Core\Filament\Utils\HasRecords;
+use Laraplate\CRM\Filament\Resources\Leads\LeadResource;
 use Override;
 
 final class ListLeads extends ListRecords

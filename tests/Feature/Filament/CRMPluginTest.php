@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 use App\Models\User;
 use Filament\Panel;
+use Laraplate\Core\Models\Role;
+use Laraplate\Core\Tests\Support\HttpContext;
+use Laraplate\CRM\Filament\CRMPlugin;
+use Laraplate\CRM\Filament\Resources\Contacts\ContactResource;
+use Laraplate\CRM\Filament\Resources\Counterparties\CounterpartyResource;
+use Laraplate\CRM\Filament\Resources\Counterparties\Pages\ListCounterparties;
+use Laraplate\CRM\Filament\Resources\Leads\LeadResource;
+use Laraplate\CRM\Filament\Resources\Opportunities\OpportunityResource;
+use Laraplate\CRM\Models\Counterparty;
 use Livewire\Livewire;
-use Modules\Core\Models\Role;
-use Modules\Core\Tests\Support\HttpContext;
-use Modules\CRM\Filament\CRMPlugin;
-use Modules\CRM\Filament\Resources\Contacts\ContactResource;
-use Modules\CRM\Filament\Resources\Counterparties\CounterpartyResource;
-use Modules\CRM\Filament\Resources\Counterparties\Pages\ListCounterparties;
-use Modules\CRM\Filament\Resources\Leads\LeadResource;
-use Modules\CRM\Filament\Resources\Opportunities\OpportunityResource;
-use Modules\CRM\Models\Counterparty;
 
 it('exposes crm plugin metadata and boots without error', function (): void {
     $plugin = new CRMPlugin();
@@ -31,7 +31,7 @@ it('registers every navigation group used by the crm resources and pages', funct
     $registered = array_keys($panel->getNavigationGroups());
 
     $used = collect(glob(module_path('CRM', 'app/Filament/{Resources/*,Pages}/*.php'), GLOB_BRACE))
-        ->map(fn (string $file): string => 'Modules\\CRM\\Filament\\' . str_replace(['/', '.php'], ['\\', ''], mb_substr($file, mb_strlen(module_path('CRM', 'app/Filament/')))))
+        ->map(fn (string $file): string => 'Laraplate\\CRM\\Filament\\' . str_replace(['/', '.php'], ['\\', ''], mb_substr($file, mb_strlen(module_path('CRM', 'app/Filament/')))))
         ->filter(fn (string $class): bool => class_exists($class) && property_exists($class, 'navigationGroup'))
         ->map(function (string $class): ?string {
             $property = new ReflectionProperty($class, 'navigationGroup');

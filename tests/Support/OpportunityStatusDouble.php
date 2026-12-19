@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Tests\Support;
+namespace Laraplate\CRM\Tests\Support;
 
 /**
  * Stand-in status object for pipeline rows with a value outside OpportunityStatus.

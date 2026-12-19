@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Models;
+namespace Laraplate\CRM\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Modules\Core\Enums\CoreTables;
-use Modules\Core\Enums\VersionStrategy;
-use Modules\Core\Models\User;
-use Modules\Core\Overrides\Model;
-use Modules\CRM\Casts\LeadStatus;
-use Modules\CRM\Enums\CRMTables;
+use Laraplate\Core\Enums\CoreTables;
+use Laraplate\Core\Enums\VersionStrategy;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\CRM\Casts\LeadStatus;
+use Laraplate\CRM\Enums\CRMTables;
 use Override;
 
 /**

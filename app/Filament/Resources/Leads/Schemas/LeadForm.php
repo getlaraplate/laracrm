@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Leads\Schemas;
+namespace Laraplate\CRM\Filament\Resources\Leads\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
-use Modules\Core\Filament\Utils\HasForm;
-use Modules\CRM\Casts\LeadStatus;
+use Laraplate\Core\Filament\Utils\HasForm;
+use Laraplate\CRM\Casts\LeadStatus;
 
 final class LeadForm
 {

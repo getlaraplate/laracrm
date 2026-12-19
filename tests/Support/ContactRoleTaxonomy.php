@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Tests\Support;
+namespace Laraplate\CRM\Tests\Support;
 
-use Modules\CRM\Models\ContactRole;
+use Laraplate\CRM\Models\ContactRole;
 
 /**
  * Builds a minimal contact_role taxonomy row for CRM feature tests.

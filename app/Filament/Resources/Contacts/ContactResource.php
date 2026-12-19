@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Contacts;
+namespace Laraplate\CRM\Filament\Resources\Contacts;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -11,13 +11,13 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\CRM\Filament\Resources\Contacts\Pages\CreateContact;
-use Modules\CRM\Filament\Resources\Contacts\Pages\EditContact;
-use Modules\CRM\Filament\Resources\Contacts\Pages\ListContacts;
-use Modules\CRM\Filament\Resources\Contacts\Schemas\ContactForm;
-use Modules\CRM\Filament\Resources\Contacts\Tables\ContactsTable;
-use Modules\CRM\Models\Contact;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\CRM\Filament\Resources\Contacts\Pages\CreateContact;
+use Laraplate\CRM\Filament\Resources\Contacts\Pages\EditContact;
+use Laraplate\CRM\Filament\Resources\Contacts\Pages\ListContacts;
+use Laraplate\CRM\Filament\Resources\Contacts\Schemas\ContactForm;
+use Laraplate\CRM\Filament\Resources\Contacts\Tables\ContactsTable;
+use Laraplate\CRM\Models\Contact;
 use Override;
 use UnitEnum;
 

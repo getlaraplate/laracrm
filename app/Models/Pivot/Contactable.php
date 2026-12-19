@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Models\Pivot;
+namespace Laraplate\CRM\Models\Pivot;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Core\Overrides\Pivot;
-use Modules\CRM\Enums\CRMTables;
-use Modules\CRM\Models\ContactRole;
-use Modules\CRM\Models\Counterparty;
+use Laraplate\Core\Overrides\Pivot;
+use Laraplate\CRM\Enums\CRMTables;
+use Laraplate\CRM\Models\ContactRole;
+use Laraplate\CRM\Models\Counterparty;
 use Override;
 
 /**

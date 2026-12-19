@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Models;
+namespace Laraplate\CRM\Models;
 
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,11 +12,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
-use Modules\Core\Overrides\Model;
-use Modules\CRM\Casts\CounterpartyKind;
-use Modules\CRM\Database\Factories\CounterpartyFactory;
-use Modules\CRM\Enums\CRMTables;
-use Modules\CRM\Models\Pivot\Contactable;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\CRM\Casts\CounterpartyKind;
+use Laraplate\CRM\Database\Factories\CounterpartyFactory;
+use Laraplate\CRM\Enums\CRMTables;
+use Laraplate\CRM\Models\Pivot\Contactable;
 use Override;
 use Throwable;
 

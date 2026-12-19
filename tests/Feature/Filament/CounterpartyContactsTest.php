@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use Laraplate\Core\Models\Role;
+use Laraplate\CRM\Filament\Resources\Counterparties\Pages\EditCounterparty;
+use Laraplate\CRM\Filament\Resources\Counterparties\RelationManagers\ContactsRelationManager;
+use Laraplate\CRM\Models\Contact;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Tests\Support\ContactRoleTaxonomy;
 use Livewire\Livewire;
-use Modules\Core\Models\Role;
-use Modules\CRM\Filament\Resources\Counterparties\Pages\EditCounterparty;
-use Modules\CRM\Filament\Resources\Counterparties\RelationManagers\ContactsRelationManager;
-use Modules\CRM\Models\Contact;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Tests\Support\ContactRoleTaxonomy;
 
 function contactsManagerFor(Counterparty $counterparty): \Livewire\Features\SupportTesting\Testable
 {

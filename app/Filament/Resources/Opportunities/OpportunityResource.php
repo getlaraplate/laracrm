@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Opportunities;
+namespace Laraplate\CRM\Filament\Resources\Opportunities;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -11,13 +11,13 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\CRM\Filament\Resources\Opportunities\Pages\CreateOpportunity;
-use Modules\CRM\Filament\Resources\Opportunities\Pages\EditOpportunity;
-use Modules\CRM\Filament\Resources\Opportunities\Pages\ListOpportunities;
-use Modules\CRM\Filament\Resources\Opportunities\Schemas\OpportunityForm;
-use Modules\CRM\Filament\Resources\Opportunities\Tables\OpportunitiesTable;
-use Modules\CRM\Models\Opportunity;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\CRM\Filament\Resources\Opportunities\Pages\CreateOpportunity;
+use Laraplate\CRM\Filament\Resources\Opportunities\Pages\EditOpportunity;
+use Laraplate\CRM\Filament\Resources\Opportunities\Pages\ListOpportunities;
+use Laraplate\CRM\Filament\Resources\Opportunities\Schemas\OpportunityForm;
+use Laraplate\CRM\Filament\Resources\Opportunities\Tables\OpportunitiesTable;
+use Laraplate\CRM\Models\Opportunity;
 use Override;
 use UnitEnum;
 

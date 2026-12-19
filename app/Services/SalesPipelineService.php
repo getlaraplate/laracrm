@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Services;
+namespace Laraplate\CRM\Services;
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Closure;
-use Modules\CRM\Casts\OpportunityStatus;
-use Modules\CRM\Models\Opportunity;
+use Laraplate\CRM\Casts\OpportunityStatus;
+use Laraplate\CRM\Models\Opportunity;
 
 /**
  * Generates operational sales pipeline summaries from CRM opportunities.

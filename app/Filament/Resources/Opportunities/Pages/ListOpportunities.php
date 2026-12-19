@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Opportunities\Pages;
+namespace Laraplate\CRM\Filament\Resources\Opportunities\Pages;
 
 use Filament\Resources\Pages\ListRecords;
-use Modules\Core\Filament\Utils\HasRecords;
-use Modules\CRM\Filament\Resources\Opportunities\OpportunityResource;
+use Laraplate\Core\Filament\Utils\HasRecords;
+use Laraplate\CRM\Filament\Resources\Opportunities\OpportunityResource;
 use Override;
 
 final class ListOpportunities extends ListRecords

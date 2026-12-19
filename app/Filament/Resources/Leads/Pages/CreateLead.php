@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Leads\Pages;
+namespace Laraplate\CRM\Filament\Resources\Leads\Pages;
 
 use Filament\Resources\Pages\CreateRecord;
-use Modules\Core\Filament\Utils\HasCloseOrCancelFormAction;
-use Modules\CRM\Filament\Resources\Leads\LeadResource;
-use Modules\CRM\Models\Counterparty;
+use Laraplate\Core\Filament\Utils\HasCloseOrCancelFormAction;
+use Laraplate\CRM\Filament\Resources\Leads\LeadResource;
+use Laraplate\CRM\Models\Counterparty;
 use Override;
 
 final class CreateLead extends CreateRecord

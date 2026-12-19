@@ -10,7 +10,7 @@
     ],
     "priority": 10,
     "providers": [
-        "Modules\\CRM\\Providers\\CRMServiceProvider"
+        "Laraplate\\CRM\\Providers\\CRMServiceProvider"
     ],
     "aliases": {},
     "files": [],

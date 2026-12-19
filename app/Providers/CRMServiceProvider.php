@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Providers;
+namespace Laraplate\CRM\Providers;
 
-use Modules\Core\Overrides\ModuleServiceProvider;
+use Laraplate\Core\Overrides\ModuleServiceProvider;
 use Override;
 
 final class CRMServiceProvider extends ModuleServiceProvider

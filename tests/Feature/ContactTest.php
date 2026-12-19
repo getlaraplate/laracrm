@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
-use Modules\CRM\Enums\CRMTables;
-use Modules\CRM\Models\Contact;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Models\Pivot\Contactable;
+use Laraplate\CRM\Enums\CRMTables;
+use Laraplate\CRM\Models\Contact;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Pivot\Contactable;
 
 it('links a contact to several counterparties', function (): void {
     $contact = Contact::factory()->create();

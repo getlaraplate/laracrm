@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use Laraplate\Core\Models\Role;
+use Laraplate\CRM\Casts\LeadStatus;
+use Laraplate\CRM\Filament\Resources\Leads\Pages\ListLeads;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Lead;
+use Laraplate\CRM\Models\Opportunity;
+use Laraplate\CRM\Tests\Support\OpportunityStageTaxonomy;
 use Livewire\Livewire;
-use Modules\Core\Models\Role;
-use Modules\CRM\Casts\LeadStatus;
-use Modules\CRM\Filament\Resources\Leads\Pages\ListLeads;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Models\Lead;
-use Modules\CRM\Models\Opportunity;
-use Modules\CRM\Tests\Support\OpportunityStageTaxonomy;
 
 function signInAsLeadAdmin(): void
 {

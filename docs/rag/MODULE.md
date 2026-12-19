@@ -7,7 +7,7 @@ Commercial relationship module of Laraplate: counterparties, contacts, leads and
 - **Depends on Core only.** The ERP depends on the CRM (`ERP/module.json` requires `CRM`); the CRM imports no ERP class and reads no ERP table.
 - Native module: same schema and connection as the other native modules; cross-module foreign keys are allowed (`erp_parties.counterparty_id` points to `crm_counterparties`). It does not use or extend `ConnectionScoped*`.
 - No `Company` and no tenant in the CRM. Multi-tenant SaaS is one database per tenant; companies of a group share counterparties, contacts, leads and opportunities.
-- Tables are prefixed `crm_` and listed in `Modules\CRM\Enums\CRMTables`; migrations are stamped `2026_04_08_09xxxx`, before the ERP ones.
+- Tables are prefixed `crm_` and listed in `Laraplate\CRM\Enums\CRMTables`; migrations are stamped `2026_04_08_09xxxx`, before the ERP ones.
 
 ## Models
 

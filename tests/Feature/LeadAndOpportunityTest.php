@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\ValidationException;
-use Modules\CRM\Casts\LeadStatus;
-use Modules\CRM\Casts\OpportunityStatus;
-use Modules\CRM\Models\Contact;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Models\Lead;
-use Modules\CRM\Models\Opportunity;
-use Modules\CRM\Services\OpportunityLifecycleService;
-use Modules\CRM\Tests\Support\OpportunityStageTaxonomy;
+use Laraplate\CRM\Casts\LeadStatus;
+use Laraplate\CRM\Casts\OpportunityStatus;
+use Laraplate\CRM\Models\Contact;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Lead;
+use Laraplate\CRM\Models\Opportunity;
+use Laraplate\CRM\Services\OpportunityLifecycleService;
+use Laraplate\CRM\Tests\Support\OpportunityStageTaxonomy;
 
 function crmOpportunity(array $attributes = []): Opportunity
 {

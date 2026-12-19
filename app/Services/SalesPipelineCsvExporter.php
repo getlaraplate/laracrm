@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Services;
+namespace Laraplate\CRM\Services;
 
-use Modules\Core\Services\Export\TabularCsvExporter;
+use Laraplate\Core\Services\Export\TabularCsvExporter;
 
 /**
  * @phpstan-import-type PipelineReport from SalesPipelineService

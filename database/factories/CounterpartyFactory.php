@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Database\Factories;
+namespace Laraplate\CRM\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\CRM\Casts\CounterpartyKind;
-use Modules\CRM\Models\Counterparty;
+use Laraplate\CRM\Casts\CounterpartyKind;
+use Laraplate\CRM\Models\Counterparty;
 
 /**
  * @extends Factory<Counterparty>

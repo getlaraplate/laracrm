@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Tests;
+namespace Laraplate\CRM\Tests;
 
 /**
  * CRM tests use the full Laraplate application bootstrap (same as production).

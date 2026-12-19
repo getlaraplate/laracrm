@@ -3,18 +3,18 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
-use Modules\Core\Models\Permission;
-use Modules\Core\Support\PermissionName;
-use Modules\CRM\Casts\EntityType;
-use Modules\CRM\Database\Seeders\CRMDatabaseSeeder;
-use Modules\CRM\Database\Seeders\DevCRMDatabaseSeeder;
-use Modules\CRM\Models\Contact;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Models\Entity;
-use Modules\CRM\Models\Lead;
-use Modules\CRM\Models\Opportunity;
-use Modules\CRM\Models\OpportunityStage;
-use Modules\CRM\Models\Preset;
+use Laraplate\Core\Models\Permission;
+use Laraplate\Core\Support\PermissionName;
+use Laraplate\CRM\Casts\EntityType;
+use Laraplate\CRM\Database\Seeders\CRMDatabaseSeeder;
+use Laraplate\CRM\Database\Seeders\DevCRMDatabaseSeeder;
+use Laraplate\CRM\Models\Contact;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Entity;
+use Laraplate\CRM\Models\Lead;
+use Laraplate\CRM\Models\Opportunity;
+use Laraplate\CRM\Models\OpportunityStage;
+use Laraplate\CRM\Models\Preset;
 
 it('seeds the opportunity stage entity and preset once', function (): void {
     $this->seed(CRMDatabaseSeeder::class);

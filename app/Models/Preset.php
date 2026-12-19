@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Models;
+namespace Laraplate\CRM\Models;
 
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Modules\Core\Enums\CoreTables;
-use Modules\Core\Models\Preset as CorePreset;
-use Modules\CRM\Casts\EntityType;
+use Laraplate\Core\Enums\CoreTables;
+use Laraplate\Core\Models\Preset as CorePreset;
+use Laraplate\CRM\Casts\EntityType;
 use Override;
 
 /**

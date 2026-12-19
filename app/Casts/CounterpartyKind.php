@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Casts;
+namespace Laraplate\CRM\Casts;
 
 enum CounterpartyKind: string
 {

@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use Laraplate\Core\Models\Role;
+use Laraplate\CRM\Filament\Resources\Counterparties\Pages\CreateCounterparty;
+use Laraplate\CRM\Models\Counterparty;
 use Livewire\Livewire;
-use Modules\Core\Models\Role;
-use Modules\CRM\Filament\Resources\Counterparties\Pages\CreateCounterparty;
-use Modules\CRM\Models\Counterparty;
 
 function signInAsCrmAdmin(): void
 {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Sleep;
-use Modules\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Counterparty;
 
 /**
  * Whether another owner could take the identity lock now; a lock it takes is given back at once.

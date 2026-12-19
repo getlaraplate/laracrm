@@ -5,10 +5,10 @@ declare(strict_types=1);
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Schema;
-use Modules\Core\Tests\Stubs\Filament\SchemaHarnessComponent;
-use Modules\CRM\Filament\Resources\Contacts\Schemas\ContactForm;
-use Modules\CRM\Filament\Support\CounterpartyOptions;
-use Modules\CRM\Models\Counterparty;
+use Laraplate\Core\Tests\Stubs\Filament\SchemaHarnessComponent;
+use Laraplate\CRM\Filament\Resources\Contacts\Schemas\ContactForm;
+use Laraplate\CRM\Filament\Support\CounterpartyOptions;
+use Laraplate\CRM\Models\Counterparty;
 
 it('bounds the search to 50 counterparties ordered by name', function (): void {
     foreach (range(1, 60) as $number) {

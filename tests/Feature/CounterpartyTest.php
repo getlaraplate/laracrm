@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Validation\ValidationException;
-use Modules\CRM\Casts\CounterpartyKind;
-use Modules\CRM\Models\Counterparty;
+use Laraplate\CRM\Casts\CounterpartyKind;
+use Laraplate\CRM\Models\Counterparty;
 
 it('defaults kind to company', function (): void {
     $counterparty = Counterparty::query()->create(['name' => 'Acme S.r.l.'])->refresh();
