@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Counterparties;
+namespace Laraplate\CRM\Filament\Resources\Counterparties;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -10,14 +10,14 @@ use Filament\Panel;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\CRM\Filament\Resources\Counterparties\Pages\CreateCounterparty;
-use Modules\CRM\Filament\Resources\Counterparties\Pages\EditCounterparty;
-use Modules\CRM\Filament\Resources\Counterparties\Pages\ListCounterparties;
-use Modules\CRM\Filament\Resources\Counterparties\RelationManagers\ContactsRelationManager;
-use Modules\CRM\Filament\Resources\Counterparties\Schemas\CounterpartyForm;
-use Modules\CRM\Filament\Resources\Counterparties\Tables\CounterpartiesTable;
-use Modules\CRM\Models\Counterparty;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\CRM\Filament\Resources\Counterparties\Pages\CreateCounterparty;
+use Laraplate\CRM\Filament\Resources\Counterparties\Pages\EditCounterparty;
+use Laraplate\CRM\Filament\Resources\Counterparties\Pages\ListCounterparties;
+use Laraplate\CRM\Filament\Resources\Counterparties\RelationManagers\ContactsRelationManager;
+use Laraplate\CRM\Filament\Resources\Counterparties\Schemas\CounterpartyForm;
+use Laraplate\CRM\Filament\Resources\Counterparties\Tables\CounterpartiesTable;
+use Laraplate\CRM\Models\Counterparty;
 use Override;
 use UnitEnum;
 

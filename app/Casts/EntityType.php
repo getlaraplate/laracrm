@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Casts;
+namespace Laraplate\CRM\Casts;
 
-use Modules\Core\Contracts\IDynamicEntityTypable;
+use Laraplate\Core\Contracts\IDynamicEntityTypable;
 
 /**
  * Selects which CRM-owned taxonomy tree rows in `taxonomies` belong to.
@@ -12,12 +12,12 @@ use Modules\Core\Contracts\IDynamicEntityTypable;
 enum EntityType: string implements IDynamicEntityTypable
 {
     /**
-     * CRM pipeline stages ({@see \Modules\CRM\Models\OpportunityStage} / `taxonomies`) for opportunities.
+     * CRM pipeline stages ({@see \Laraplate\CRM\Models\OpportunityStage} / `taxonomies`) for opportunities.
      */
     case OpportunityStages = 'opportunity_stages';
 
     /**
-     * Roles a contact holds at a counterparty ({@see \Modules\CRM\Models\ContactRole} / `taxonomies`), for example purchasing.
+     * Roles a contact holds at a counterparty ({@see \Laraplate\CRM\Models\ContactRole} / `taxonomies`), for example purchasing.
      */
     case ContactRoles = 'contact_roles';
 

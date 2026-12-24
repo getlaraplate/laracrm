@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Opportunities\Schemas;
+namespace Laraplate\CRM\Filament\Resources\Opportunities\Schemas;
 
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
@@ -10,9 +10,9 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
-use Modules\Core\Filament\Utils\HasForm;
-use Modules\CRM\Casts\OpportunityStatus;
-use Modules\CRM\Models\OpportunityStage;
+use Laraplate\Core\Filament\Utils\HasForm;
+use Laraplate\CRM\Casts\OpportunityStatus;
+use Laraplate\CRM\Models\OpportunityStage;
 
 final class OpportunityForm
 {

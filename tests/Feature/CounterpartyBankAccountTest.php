@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
-use Modules\Core\Models\Permission;
-use Modules\Core\Support\PermissionName;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Models\CounterpartyBankAccount;
+use Laraplate\Core\Models\Permission;
+use Laraplate\Core\Support\PermissionName;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\CounterpartyBankAccount;
 
 it('normalises iban, bic and currency on save', function (): void {
     $account = CounterpartyBankAccount::query()->create([

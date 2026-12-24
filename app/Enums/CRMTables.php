@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Enums;
+namespace Laraplate\CRM\Enums;
 
-use Modules\Core\Enums\Concerns\HasModuleTablesUtils;
+use Laraplate\Core\Enums\Concerns\HasModuleTablesUtils;
 
 enum CRMTables: string
 {

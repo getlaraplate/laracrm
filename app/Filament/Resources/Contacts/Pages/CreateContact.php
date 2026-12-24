@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Contacts\Pages;
+namespace Laraplate\CRM\Filament\Resources\Contacts\Pages;
 
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
-use Modules\Core\Filament\Utils\HasCloseOrCancelFormAction;
-use Modules\CRM\Filament\Resources\Contacts\ContactResource;
-use Modules\CRM\Models\Contact;
+use Laraplate\Core\Filament\Utils\HasCloseOrCancelFormAction;
+use Laraplate\CRM\Filament\Resources\Contacts\ContactResource;
+use Laraplate\CRM\Models\Contact;
 use Override;
 
 final class CreateContact extends CreateRecord

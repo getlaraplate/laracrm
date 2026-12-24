@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Tests\Support;
+namespace Laraplate\CRM\Tests\Support;
 
-use Modules\CRM\Models\OpportunityStage;
+use Laraplate\CRM\Models\OpportunityStage;
 
 /**
  * Builds a minimal opportunity_stage taxonomy row for CRM feature tests.

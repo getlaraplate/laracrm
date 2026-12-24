@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Models;
+namespace Laraplate\CRM\Models;
 
-use Modules\Core\Contracts\IDynamicEntityTypable;
-use Modules\Core\Models\Taxonomy;
-use Modules\CRM\Casts\EntityType;
-use Modules\CRM\Models\Pivot\Presettable;
+use Laraplate\Core\Contracts\IDynamicEntityTypable;
+use Laraplate\Core\Models\Taxonomy;
+use Laraplate\CRM\Casts\EntityType;
+use Laraplate\CRM\Models\Pivot\Presettable;
 use Override;
 
 /**

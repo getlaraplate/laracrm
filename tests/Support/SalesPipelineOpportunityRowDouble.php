@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Tests\Support;
+namespace Laraplate\CRM\Tests\Support;
 
 /**
  * Minimal opportunity row used to exercise SalesPipelineService edge paths.

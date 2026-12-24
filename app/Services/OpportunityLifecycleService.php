@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Services;
+namespace Laraplate\CRM\Services;
 
-use Modules\CRM\Casts\OpportunityStatus;
-use Modules\CRM\Models\Opportunity;
+use Laraplate\CRM\Casts\OpportunityStatus;
+use Laraplate\CRM\Models\Opportunity;
 
 final class OpportunityLifecycleService
 {

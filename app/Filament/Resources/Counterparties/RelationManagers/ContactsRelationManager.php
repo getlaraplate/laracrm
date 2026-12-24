@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Counterparties\RelationManagers;
+namespace Laraplate\CRM\Filament\Resources\Counterparties\RelationManagers;
 
 use Filament\Actions\AttachAction;
 use Filament\Actions\DetachAction;
@@ -13,7 +13,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Modules\CRM\Models\ContactRole;
+use Laraplate\CRM\Models\ContactRole;
 use Override;
 
 /**

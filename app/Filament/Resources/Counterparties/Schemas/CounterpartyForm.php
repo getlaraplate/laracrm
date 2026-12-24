@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Counterparties\Schemas;
+namespace Laraplate\CRM\Filament\Resources\Counterparties\Schemas;
 
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
-use Modules\Core\Filament\Utils\HasForm;
-use Modules\CRM\Casts\CounterpartyKind;
+use Laraplate\Core\Filament\Utils\HasForm;
+use Laraplate\CRM\Casts\CounterpartyKind;
 
 final class CounterpartyForm
 {

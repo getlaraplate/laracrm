@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Contacts\Pages;
+namespace Laraplate\CRM\Filament\Resources\Contacts\Pages;
 
 use Filament\Resources\Pages\ListRecords;
-use Modules\CRM\Filament\Resources\Contacts\ContactResource;
+use Laraplate\CRM\Filament\Resources\Contacts\ContactResource;
 use Override;
 
 final class ListContacts extends ListRecords

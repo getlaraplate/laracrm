@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Eloquent\Collection;
-use Modules\CRM\Casts\OpportunityStatus;
-use Modules\CRM\Database\Seeders\CRMDatabaseSeeder;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Models\Entity;
-use Modules\CRM\Models\Opportunity;
-use Modules\CRM\Models\OpportunityStage;
-use Modules\CRM\Models\Pivot\Presettable;
-use Modules\CRM\Services\SalesPipelineService;
-use Modules\CRM\Tests\Support\OpportunityStatusDouble;
-use Modules\CRM\Tests\Support\SalesPipelineOpportunityRowDouble;
+use Laraplate\CRM\Casts\OpportunityStatus;
+use Laraplate\CRM\Database\Seeders\CRMDatabaseSeeder;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Entity;
+use Laraplate\CRM\Models\Opportunity;
+use Laraplate\CRM\Models\OpportunityStage;
+use Laraplate\CRM\Models\Pivot\Presettable;
+use Laraplate\CRM\Services\SalesPipelineService;
+use Laraplate\CRM\Tests\Support\OpportunityStatusDouble;
+use Laraplate\CRM\Tests\Support\SalesPipelineOpportunityRowDouble;
 
 it('aggregates opportunities in the database instead of loading rows', function (): void {
     $source = file_get_contents(base_path('Modules/CRM/app/Services/SalesPipelineService.php'));

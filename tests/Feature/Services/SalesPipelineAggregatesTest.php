@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
-use Modules\CRM\Casts\OpportunityStatus;
-use Modules\CRM\Database\Seeders\CRMDatabaseSeeder;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Models\Entity;
-use Modules\CRM\Models\Opportunity;
-use Modules\CRM\Models\OpportunityStage;
-use Modules\CRM\Models\Pivot\Presettable;
-use Modules\CRM\Services\SalesPipelineService;
+use Laraplate\CRM\Casts\OpportunityStatus;
+use Laraplate\CRM\Database\Seeders\CRMDatabaseSeeder;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Entity;
+use Laraplate\CRM\Models\Opportunity;
+use Laraplate\CRM\Models\OpportunityStage;
+use Laraplate\CRM\Models\Pivot\Presettable;
+use Laraplate\CRM\Services\SalesPipelineService;
 
 /**
  * Report captured from the previous PHP implementation on the fixture.

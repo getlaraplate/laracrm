@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Services;
+namespace Laraplate\CRM\Services;
 
 use Illuminate\Validation\ValidationException;
-use Modules\CRM\Casts\LeadStatus;
-use Modules\CRM\Casts\OpportunityStatus;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Models\Lead;
-use Modules\CRM\Models\Opportunity;
+use Laraplate\CRM\Casts\LeadStatus;
+use Laraplate\CRM\Casts\OpportunityStatus;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Lead;
+use Laraplate\CRM\Models\Opportunity;
 
 /**
  * Turns a qualified lead into an open opportunity. The lead keeps its row, becomes `converted` and is

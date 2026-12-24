@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Models;
+namespace Laraplate\CRM\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Modules\Core\Models\User;
-use Modules\Core\Overrides\Model;
-use Modules\CRM\Database\Factories\ContactFactory;
-use Modules\CRM\Enums\CRMTables;
-use Modules\CRM\Models\Pivot\Contactable;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\CRM\Database\Factories\ContactFactory;
+use Laraplate\CRM\Enums\CRMTables;
+use Laraplate\CRM\Models\Pivot\Contactable;
 use Override;
 
 /**

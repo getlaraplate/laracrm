@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Database\Factories;
+namespace Laraplate\CRM\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\CRM\Models\Contact;
+use Laraplate\CRM\Models\Contact;
 
 /**
  * @extends Factory<Contact>

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Schema;
-use Modules\CRM\Enums\CRMTables;
+use Laraplate\CRM\Enums\CRMTables;
 
 dataset('crm_name_indexes', [
     'counterparties by name' => [CRMTables::Counterparties->value, 'crm_counterparties_name_idx', ['name']],

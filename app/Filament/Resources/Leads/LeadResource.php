@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Leads;
+namespace Laraplate\CRM\Filament\Resources\Leads;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -11,13 +11,13 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\CRM\Filament\Resources\Leads\Pages\CreateLead;
-use Modules\CRM\Filament\Resources\Leads\Pages\EditLead;
-use Modules\CRM\Filament\Resources\Leads\Pages\ListLeads;
-use Modules\CRM\Filament\Resources\Leads\Schemas\LeadForm;
-use Modules\CRM\Filament\Resources\Leads\Tables\LeadsTable;
-use Modules\CRM\Models\Lead;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\CRM\Filament\Resources\Leads\Pages\CreateLead;
+use Laraplate\CRM\Filament\Resources\Leads\Pages\EditLead;
+use Laraplate\CRM\Filament\Resources\Leads\Pages\ListLeads;
+use Laraplate\CRM\Filament\Resources\Leads\Schemas\LeadForm;
+use Laraplate\CRM\Filament\Resources\Leads\Tables\LeadsTable;
+use Laraplate\CRM\Models\Lead;
 use Override;
 use UnitEnum;
 

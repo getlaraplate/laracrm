@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Support;
+namespace Laraplate\CRM\Filament\Support;
 
 use Illuminate\Database\Eloquent\Builder;
-use Modules\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Counterparty;
 
 /**
  * Server-searched, bounded options for counterparty selects: nothing is preloaded, the picker asks for a page

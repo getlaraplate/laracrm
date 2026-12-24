@@ -5,13 +5,13 @@ declare(strict_types=1);
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Modules\Core\Enums\CoreTables;
-use Modules\CRM\Casts\EntityType;
-use Modules\CRM\Database\Seeders\CRMDatabaseSeeder;
-use Modules\CRM\Models\Contact;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Models\Entity;
-use Modules\CRM\Tests\Support\ContactRoleTaxonomy;
+use Laraplate\Core\Enums\CoreTables;
+use Laraplate\CRM\Casts\EntityType;
+use Laraplate\CRM\Database\Seeders\CRMDatabaseSeeder;
+use Laraplate\CRM\Models\Contact;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Entity;
+use Laraplate\CRM\Tests\Support\ContactRoleTaxonomy;
 
 it('stores the role and the primary flag on the link', function (): void {
     $role = ContactRoleTaxonomy::insertMinimalId('role-purchasing');

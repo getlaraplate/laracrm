@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Models;
+namespace Laraplate\CRM\Models;
 
-use Modules\Core\Models\Entity as CoreEntity;
-use Modules\CRM\Casts\EntityType;
+use Laraplate\Core\Models\Entity as CoreEntity;
+use Laraplate\CRM\Casts\EntityType;
 use Override;
 
 final class Entity extends CoreEntity

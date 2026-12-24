@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Pages;
+namespace Laraplate\CRM\Filament\Pages;
 
 use BackedEnum;
 use Filament\Forms\Components\DatePicker;
 use Filament\Pages\Page;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Modules\Core\Filament\Utils\HasPageForm;
-use Modules\CRM\Services\SalesPipelineCsvExporter;
-use Modules\CRM\Services\SalesPipelineService;
+use Laraplate\Core\Filament\Utils\HasPageForm;
+use Laraplate\CRM\Services\SalesPipelineCsvExporter;
+use Laraplate\CRM\Services\SalesPipelineService;
 use Override;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnitEnum;

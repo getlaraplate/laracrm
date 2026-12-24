@@ -24,7 +24,17 @@ The ERP `Party` is the relationship between a counterparty and one company of th
 
 ## Installation
 
-Install **Core** first, then this module, then the ERP. Enable it with `php artisan module:enable CRM`; migrations run before the ERP ones (their file names are stamped earlier), and `php artisan permission:refresh` creates the CRUD permissions of its models.
+The module is the Composer package `getlaraplate/laracrm`. It requires `getlaraplate/laracore`, which Composer installs with it. In a Laravel 13 application that requires Core, install it through Core's installer:
+
+```bash
+php artisan laraplate:install --modules=crm
+```
+
+The command runs `composer require getlaraplate/laracrm` after a yes (without interaction, naming the module is the consent), enables the module and the modules it requires in `modules_statuses.json` and, once it exists, in the `modules` table, and runs the migrations after a yes or under `--migrate`. When you require the package yourself, `php artisan laraplate:install` preselects it in its module prompt; without interaction, name it in `--modules`. The ERP requires this module, so installing the ERP installs it too. Its migrations run before the ERP ones (their file names are stamped earlier), and `php artisan permission:refresh` creates the CRUD permissions of its models.
+
+Before the first `composer require`, read Core's installation guide, `docs/INSTALLING_LARAPLATE.md` in `getlaraplate/laracore`: the two Composer plugins to allow or deny, the global helper functions, and the configuration the command leaves to the application.
+
+In the `laraplate` development host the module is a submodule under `Modules/`; that repository is not an install path.
 
 ## Current Status
 

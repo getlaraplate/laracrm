@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Illuminate\Validation\ValidationException;
-use Modules\CRM\Casts\LeadStatus;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Models\Lead;
-use Modules\CRM\Models\Opportunity;
-use Modules\CRM\Services\LeadConversionService;
-use Modules\CRM\Tests\Support\OpportunityStageTaxonomy;
+use Laraplate\CRM\Casts\LeadStatus;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Lead;
+use Laraplate\CRM\Models\Opportunity;
+use Laraplate\CRM\Services\LeadConversionService;
+use Laraplate\CRM\Tests\Support\OpportunityStageTaxonomy;
 
 it('refuses a lead converted by another process after it was loaded and creates no opportunity', function (): void {
     $lead = Lead::query()->create([

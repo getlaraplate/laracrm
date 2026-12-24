@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Database\Seeders;
+namespace Laraplate\CRM\Database\Seeders;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\Core\Overrides\Seeder;
-use Modules\Core\Services\PresetVersioningService;
-use Modules\CRM\Casts\EntityType;
-use Modules\CRM\Models\Entity;
-use Modules\CRM\Models\Preset;
+use Laraplate\Core\Overrides\Seeder;
+use Laraplate\Core\Services\PresetVersioningService;
+use Laraplate\CRM\Casts\EntityType;
+use Laraplate\CRM\Models\Entity;
+use Laraplate\CRM\Models\Preset;
 
 /**
  * Bootstraps the CRM module: the opportunity stage and contact role entities and their default

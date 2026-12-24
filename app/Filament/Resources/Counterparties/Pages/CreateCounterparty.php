@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Counterparties\Pages;
+namespace Laraplate\CRM\Filament\Resources\Counterparties\Pages;
 
 use Filament\Resources\Pages\CreateRecord;
-use Modules\Core\Filament\Utils\HasCloseOrCancelFormAction;
-use Modules\CRM\Filament\Resources\Counterparties\CounterpartyResource;
+use Laraplate\Core\Filament\Utils\HasCloseOrCancelFormAction;
+use Laraplate\CRM\Filament\Resources\Counterparties\CounterpartyResource;
 use Override;
 
 final class CreateCounterparty extends CreateRecord

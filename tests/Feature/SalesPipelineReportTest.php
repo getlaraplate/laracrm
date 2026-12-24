@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Modules\CRM\Casts\OpportunityStatus;
-use Modules\CRM\Filament\Pages\SalesPipelinePage;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Models\Opportunity;
-use Modules\CRM\Services\SalesPipelineCsvExporter;
-use Modules\CRM\Services\SalesPipelineService;
-use Modules\CRM\Tests\Support\OpportunityStageTaxonomy;
+use Laraplate\CRM\Casts\OpportunityStatus;
+use Laraplate\CRM\Filament\Pages\SalesPipelinePage;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Opportunity;
+use Laraplate\CRM\Services\SalesPipelineCsvExporter;
+use Laraplate\CRM\Services\SalesPipelineService;
+use Laraplate\CRM\Tests\Support\OpportunityStageTaxonomy;
 
 it('summarizes sales pipeline values by opportunity status', function (): void {
     $stage_id = OpportunityStageTaxonomy::insertMinimalId('pipeline-summary');
@@ -156,7 +156,7 @@ it('renders the sales pipeline page for an authenticated admin', function (): vo
         'email_verified_at' => now(),
         'password' => 'Aa1!FilamentAdminPass',
     ]);
-    $admin->roles()->attach(Modules\Core\Models\Role::factory()->create(['name' => 'superadmin', 'guard_name' => 'web']));
+    $admin->roles()->attach(Laraplate\Core\Models\Role::factory()->create(['name' => 'superadmin', 'guard_name' => 'web']));
     $this->actingAs($admin, 'admin');
 
     $this->get(SalesPipelinePage::getUrl())->assertOk();

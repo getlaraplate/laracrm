@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Filament\Resources\Contacts\Schemas;
+namespace Laraplate\CRM\Filament\Resources\Contacts\Schemas;
 
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
-use Modules\Core\Filament\Utils\HasForm;
-use Modules\CRM\Filament\Support\CounterpartyOptions;
+use Laraplate\Core\Filament\Utils\HasForm;
+use Laraplate\CRM\Filament\Support\CounterpartyOptions;
 
 final class ContactForm
 {

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use Laraplate\Core\Tests\Support\HttpContext;
+use Laraplate\CRM\Filament\Resources\Leads\Pages\CreateLead;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Lead;
 use Livewire\Livewire;
-use Modules\Core\Tests\Support\HttpContext;
-use Modules\CRM\Filament\Resources\Leads\Pages\CreateLead;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Models\Lead;
 
 beforeEach(function (): void {
     HttpContext::panelActorWithoutApproval(new Lead, ['select', 'insert']);
@@ -55,7 +55,7 @@ it('edits a lead whose counterparty is in the trash', function (): void {
     $lead = Lead::query()->create(['title' => 'Old title', 'status' => 'new', 'counterparty_id' => $counterparty->getKey()]);
     $counterparty->delete();
 
-    $page = Livewire::test(Modules\CRM\Filament\Resources\Leads\Pages\EditLead::class, ['record' => $lead->getKey()]);
+    $page = Livewire::test(Laraplate\CRM\Filament\Resources\Leads\Pages\EditLead::class, ['record' => $lead->getKey()]);
 
     expect($page->instance()->getSchema('form')->getComponent('counterparty_id')->getOptionLabel())->toBe('Gone S.r.l.');
 

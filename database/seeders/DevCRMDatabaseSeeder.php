@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Database\Seeders;
+namespace Laraplate\CRM\Database\Seeders;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
-use Modules\Core\Models\Translations\TaxonomyTranslation;
-use Modules\Core\Overrides\Seeder;
-use Modules\CRM\Casts\EntityType;
-use Modules\CRM\Casts\LeadStatus;
-use Modules\CRM\Casts\OpportunityStatus;
-use Modules\CRM\Models\Counterparty;
-use Modules\CRM\Models\Entity;
-use Modules\CRM\Models\Lead;
-use Modules\CRM\Models\Opportunity;
-use Modules\CRM\Models\OpportunityStage;
-use Modules\CRM\Models\Pivot\Presettable;
+use Laraplate\Core\Models\Translations\TaxonomyTranslation;
+use Laraplate\Core\Overrides\Seeder;
+use Laraplate\CRM\Casts\EntityType;
+use Laraplate\CRM\Casts\LeadStatus;
+use Laraplate\CRM\Casts\OpportunityStatus;
+use Laraplate\CRM\Models\Counterparty;
+use Laraplate\CRM\Models\Entity;
+use Laraplate\CRM\Models\Lead;
+use Laraplate\CRM\Models\Opportunity;
+use Laraplate\CRM\Models\OpportunityStage;
+use Laraplate\CRM\Models\Pivot\Presettable;
 
 /**
  * Dev fixture: the pipeline stages plus a few demo prospects (counterparties without a party), a lead

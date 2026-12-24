@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\CRM\Tests\Support;
+namespace Laraplate\CRM\Tests\Support;
 
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
-use Modules\Core\Models\Taxonomy;
-use Modules\Core\Models\Translations\TaxonomyTranslation;
-use Modules\CRM\Database\Seeders\CRMDatabaseSeeder;
-use Modules\CRM\Models\Entity;
-use Modules\CRM\Models\Pivot\Presettable;
+use Laraplate\Core\Models\Taxonomy;
+use Laraplate\Core\Models\Translations\TaxonomyTranslation;
+use Laraplate\CRM\Database\Seeders\CRMDatabaseSeeder;
+use Laraplate\CRM\Models\Entity;
+use Laraplate\CRM\Models\Pivot\Presettable;
 
 /**
  * Builds a minimal taxonomy row of a CRM entity for feature tests.
