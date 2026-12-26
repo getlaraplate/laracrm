@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0] - 2026-12-26
+
+### 💼 Other
+
+- *(crm)* Declare dependencies and the library type
+- *(crm)* Declare the packages CRM uses directly
+- Require the new majors of the Laraplate modules
+
+### 🚜 Refactor
+
+- [**breaking**] Move the module namespace to Laraplate\CRM
+
+### 📚 Documentation
+
+- *(crm)* Document installing into an application
+- Say the install enables the module in the modules table too (bootstrap global review, DOCS-I7)
+
 ## [1.1.4] - 2026-12-14
 
 ### 🚜 Refactor
