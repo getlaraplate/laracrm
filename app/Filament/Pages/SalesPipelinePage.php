@@ -9,7 +9,10 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Pages\Page;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Laraplate\Core\Casts\ActionEnum;
+use Laraplate\Core\Filament\Support\PanelAbilities;
 use Laraplate\Core\Filament\Utils\HasPageForm;
+use Laraplate\CRM\Models\Opportunity;
 use Laraplate\CRM\Services\SalesPipelineCsvExporter;
 use Laraplate\CRM\Services\SalesPipelineService;
 use Override;
@@ -47,6 +50,12 @@ final class SalesPipelinePage extends Page
 
     #[Override]
     protected string $view = 'crm::filament.pages.sales-pipeline';
+
+    #[Override]
+    public static function canAccess(): bool
+    {
+        return PanelAbilities::may(ActionEnum::Select, Opportunity::class);
+    }
 
     #[Override]
     public static function getNavigationLabel(): string
