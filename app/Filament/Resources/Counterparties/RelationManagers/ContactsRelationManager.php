@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Laraplate\CRM\Filament\Resources\Counterparties\RelationManagers;
 
+use function Filament\get_authorization_response;
+
 use Filament\Actions\AttachAction;
 use Filament\Actions\DetachAction;
 use Filament\Actions\EditAction;
@@ -13,6 +15,8 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
+use Illuminate\Database\Eloquent\Model;
 use Laraplate\CRM\Models\ContactRole;
 use Override;
 
@@ -52,6 +56,15 @@ final class ContactsRelationManager extends RelationManager
                     ->schema(self::pivotFields()),
                 DetachAction::make(),
             ]);
+    }
+
+    /**
+     * The form writes the link, as attaching and detaching do: it asks for the counterparty, not for the contact.
+     */
+    #[Override]
+    protected function getEditAuthorizationResponse(Model $record): Response
+    {
+        return get_authorization_response('update', $this->getOwnerRecord());
     }
 
     /**

@@ -12,11 +12,14 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
+use Laraplate\Core\Casts\ActionEnum;
+use Laraplate\Core\Filament\Support\PanelAbilities;
 use Laraplate\Core\Filament\Utils\HasTable;
 use Laraplate\CRM\Casts\LeadStatus;
 use Laraplate\CRM\Filament\Support\CounterpartyOptions;
 use Laraplate\CRM\Models\Counterparty;
 use Laraplate\CRM\Models\Lead;
+use Laraplate\CRM\Models\Opportunity;
 use Laraplate\CRM\Models\OpportunityStage;
 use Laraplate\CRM\Services\LeadConversionService;
 
@@ -54,7 +57,8 @@ final class LeadsTable
             ->label(__('crm.actions.convert'))
             ->icon(Heroicon::OutlinedArrowRightCircle)
             ->visible(static fn (Lead $record): bool => ! in_array($record->status, [LeadStatus::Converted, LeadStatus::Disqualified], true))
-            ->authorize(static fn (Lead $record): bool => auth()->user()?->can('update', $record) ?? false)
+            ->authorize(static fn (Lead $record): bool => PanelAbilities::may(ActionEnum::Update, $record)
+                && PanelAbilities::may(ActionEnum::Insert, Opportunity::class))
             ->schema(static fn (Lead $record): array => [
                 Select::make('stage_taxonomy_id')
                     ->label(__('crm.fields.stage_taxonomy_id'))

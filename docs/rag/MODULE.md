@@ -34,6 +34,13 @@ Commercial relationship module of Laraplate: counterparties, contacts, leads and
 
 `CRMPlugin` (id `crm`) registers the groups `crm.navigation.master_data` (counterparties, contacts) and `crm.navigation.pipeline` (leads, opportunities). The counterparty list shows the customer and supplier flags as icons and hides suppliers that are not customers behind a default filter the user can clear. Labels live in `lang/{de,en,es,it,sl}/crm.php`.
 
+The resources extend `Laraplate\Core\Filament\Resource`: a list opens to who holds `select` on its table, its buttons to who
+holds the permission of what they write, on the guard `web` (Core `docs/rag/MODULE.md`, *Permissions of the backoffice*). The superadmin passes everywhere. This
+needs the Core that has that class: update the two together.
+The sales pipeline page asks `select` on `Opportunity`; the "Convert" button of a lead asks `update` on the lead and `insert` on
+`Opportunity`. The contacts of a counterparty are attached, detached and given a role with `update` on the counterparty. The figures
+of the pipeline count every row: the ACLs narrow the lists, not these.
+
 ## Seeding and permissions
 
 `CRMDatabaseSeeder` creates the `opportunity_stage` entity and its preset once. `DevCRMDatabaseSeeder` seeds the five stages and a demo prospect (a counterparty without a party), lead and opportunity. CRUD permissions of the models come from `permission:refresh`; the bank accounts have their own `CounterpartyBankAccount` abilities. Row-level access and per-user allowed companies are not built yet.
