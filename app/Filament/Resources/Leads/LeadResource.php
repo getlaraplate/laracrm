@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Laraplate\CRM\Filament\Resources\Leads;
 
 use BackedEnum;
-use Coolsam\Modules\Resource;
 use Filament\Panel;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Laraplate\Core\Filament\Resource;
 use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
 use Laraplate\CRM\Filament\Resources\Leads\Pages\CreateLead;
 use Laraplate\CRM\Filament\Resources\Leads\Pages\EditLead;
